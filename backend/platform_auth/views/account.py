@@ -24,7 +24,7 @@ from rest_framework.views import APIView
 from django.conf import settings
 
 from core_api.errors import ApiError
-from core_api.system import audit, export_user_data
+from core_api.system import app_name, app_slug, audit, export_user_data
 from platform_auth import sso
 from platform_auth.accounts import (
     is_last_admin,
@@ -130,7 +130,7 @@ class ResetPasswordView(APIView):
         revoke_all_sessions(user, "password_reset")
         audit("auth.password_reset", request=request, actor=user, target=user)
         send_notice(user, "Your password was changed",
-                    "Your GoalNexa password was just changed, and you were logged out everywhere else.\n\n"
+                    f"Your {app_name()} password was just changed, and you were logged out everywhere else.\n\n"
                     "If this wasn't you, contact your administrator right away.", "password_changed")
         return issue_session_response(user, request)
 
@@ -165,7 +165,7 @@ class ChangeMyPasswordView(APIView):
         revoke_all_sessions(user, "password_changed")
         audit("auth.password_changed", request=request, actor=user, target=user)
         send_notice(user, "Your password was changed",
-                    "Your GoalNexa password was just changed, and you were logged out everywhere else.\n\n"
+                    f"Your {app_name()} password was just changed, and you were logged out everywhere else.\n\n"
                     "If this wasn't you, contact your administrator right away.", "password_changed")
         return issue_session_response(user, request)
 
@@ -210,7 +210,7 @@ def export_response(user):
         **export_user_data(user.id),
     }
     response = JsonResponse(data, json_dumps_params={"indent": 2, "default": str})
-    response["Content-Disposition"] = f'attachment; filename="goalnexa-data-{timezone.localdate()}.json"'
+    response["Content-Disposition"] = f'attachment; filename="{app_slug()}-export-{timezone.localdate()}.json"'
     return response
 
 

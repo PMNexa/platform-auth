@@ -52,8 +52,9 @@ def sync_catalog() -> dict[str, int]:
         patterns = spec.get("permissions", [])
         if not patterns:
             continue
-        # A new role gets every match; an existing one only new permissions.
-        candidates = Permission.objects.all() if created else new_permissions
+        # A new role gets every match; an existing one only new permissions,
+        # unless the spec says `sync_existing` (add-only, every sync).
+        candidates = Permission.objects.all() if created or spec.get("sync_existing") else new_permissions
         role.permissions.add(*[p for p in candidates if _matches(p.codename, patterns)])
         new_roles += created
     return {"permissions": len(new_permissions), "roles": new_roles}

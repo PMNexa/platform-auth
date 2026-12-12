@@ -3,6 +3,8 @@ import { Button, Card, CardBody, CardHeader, CardTitle, CopyButton, formatDateTi
 import messages from "./UserAdminPanel.messages";
 import { usersApi, type AdminUser, type UserSessions } from "../lib/api/admin";
 import { ApiError } from "../lib/api/client";
+import { exportFileName } from "../lib/exportFileName";
+import { useAuthScreenConfig } from "./AuthScreenConfig";
 
 export interface UserAdminPanelProps {
   accessToken: string;
@@ -49,6 +51,7 @@ function UserAdminPanel({ accessToken, userId, onChanged, onDeleted, viewAsPath 
   const t = useT(messages);
   const at = (iso: string | null) => when(iso, t.locale);
   const api = useMemo(() => usersApi(accessToken), [accessToken]);
+  const { appName } = useAuthScreenConfig();
   const [user, setUser] = useState<AdminUser | null>(null);
   const [sessions, setSessions] = useState<UserSessions | null>(null);
   const [others, setOthers] = useState<AdminUser[]>([]);
@@ -184,7 +187,7 @@ function UserAdminPanel({ accessToken, userId, onChanged, onDeleted, viewAsPath 
                   const blob = await api.exportData(userId);
                   const link = document.createElement("a");
                   link.href = URL.createObjectURL(blob);
-                  link.download = `goalnexa-${user.email}.json`;
+                  link.download = exportFileName(appName, user.email);
                   link.click();
                   URL.revokeObjectURL(link.href);
                 })

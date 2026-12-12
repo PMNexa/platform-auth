@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
+import { UNAVAILABLE_MESSAGE, withRetry } from "platform-core";
 import { clearAccessToken, getAccessToken } from "../auth/tokenStore";
 
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -35,7 +36,8 @@ client.interceptors.request.use((config) => {
 export async function apiRequest<T>(path: string, options?: ApiRequestOptions): Promise<T> {
   const { skipAuthRedirect, ...config } = options ?? {};
   try {
-    const response = await client.request<T>({ url: path, ...config });
+    // 503 (and 502/504 for GET) while the backend restarts on a deploy: send again.
+    const response = await withRetry(() => client.request<T>({ url: path, ...config }), config.method ?? "GET");
     return (response.status === 204 ? undefined : response.data) as T;
   } catch (error) {
     if (!axios.isAxiosError(error)) throw error;
@@ -48,7 +50,9 @@ export async function apiRequest<T>(path: string, options?: ApiRequestOptions): 
       "message" in body &&
       typeof (body as { message?: unknown }).message === "string"
         ? (body as { message: string }).message
-        : `Request to ${API_BASE_URL}${path} failed with status ${status}`;
+        : status === 502 || status === 503 || status === 504
+          ? UNAVAILABLE_MESSAGE
+          : `Request to ${API_BASE_URL}${path} failed with status ${status}`;
 
     if (status === 401 && !skipAuthRedirect) {
       clearAccessToken();

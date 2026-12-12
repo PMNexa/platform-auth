@@ -22,7 +22,7 @@ from django.conf import settings
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext
 
-from core_api.system import email_configured, get_setting, send_email
+from core_api.system import app_name, email_configured, get_setting, send_email
 from platform_auth.models import RoleAssignment, User
 from platform_auth.tokens import RESET, VERIFY, make_token
 
@@ -119,12 +119,13 @@ def send_password_reset(request, user: User) -> None:
 def send_invitation(request, user: User, inviter: User | None) -> str:
     url = reset_url(request, user, long=True)
     who = inviter.name if inviter and inviter.name else "An administrator"
+    name = app_name()
     send_email(
         user.email,
-        "You've been invited to GoalNexa",
-        f"{_greeting(user)}\n\n{who} created a GoalNexa account for you. Set your password to get started:\n\n{url}\n\n"
+        f"You've been invited to {name}",
+        f"{_greeting(user)}\n\n{who} created a {name} account for you. Set your password to get started:\n\n{url}\n\n"
         "The link works for 3 days.",
-        html=_html(user, f"{who} created a GoalNexa account for you.", url, "Set your password",
+        html=_html(user, f"{who} created a {name} account for you.", url, "Set your password",
                    "The link works for 3 days."),
         kind="invitation",
         user_id=user.id,
@@ -136,15 +137,23 @@ def send_notice(user: User, subject: str, text: str, kind: str) -> None:
     send_email(user.email, subject, f"{_greeting(user)}\n\n{text}", kind=kind, user_id=user.id)
 
 
+# Email clients don't read the app's CSS variables, so the colours are written out (Tabler primary / body /
+# secondary text). A host with its own theme can override these module constants.
+EMAIL_BUTTON_BG = "#206bc4"
+EMAIL_TEXT = "#1d273b"
+EMAIL_MUTED = "#667382"
+
+
 def _html(user: User, lead: str, url: str, button: str, small: str) -> str:
     from django.utils.html import escape
 
     return (
-        '<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1d273b;max-width:520px">'
+        '<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;'
+        f'color:{EMAIL_TEXT};max-width:520px">'
         f"<p>{escape(_greeting(user))}</p><p>{escape(lead)}</p>"
-        f'<p><a href="{escape(url)}" style="display:inline-block;background:#206bc4;color:#fff;padding:10px 18px;'
-        f'border-radius:4px;text-decoration:none">{escape(button)}</a></p>'
-        f'<p style="color:#667382;font-size:13px">{escape(small)}<br>{escape(url)}</p></div>'
+        f'<p><a href="{escape(url)}" style="display:inline-block;background:{EMAIL_BUTTON_BG};color:#fff;'
+        f'padding:10px 18px;border-radius:4px;text-decoration:none">{escape(button)}</a></p>'
+        f'<p style="color:{EMAIL_MUTED};font-size:13px">{escape(small)}<br>{escape(url)}</p></div>'
     )
 
 

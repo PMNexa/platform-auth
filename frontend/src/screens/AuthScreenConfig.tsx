@@ -3,6 +3,8 @@ import { createContext, useContext, type ReactNode } from "react";
 export interface AuthScreenConfig {
   /** The heading above the login/signup card - e.g. the host app's name or logo. @default "platform-auth" */
   title?: ReactNode;
+  /** The product name - used in download file names (`exportFileName`). Pass the same name the backend's `APP_NAME` has. */
+  appName?: string;
 }
 
 const AuthScreenConfigContext = createContext<AuthScreenConfig>({});

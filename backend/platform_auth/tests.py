@@ -41,6 +41,22 @@ class RBACTests(TestCase):
             {"view", "create", "update", "delete"},
         )
 
+    def test_default_role_patterns_reapplied_only_with_sync_existing(self):
+        specs = [
+            {"name": "T-Keep", "permissions": ["*.view"]},
+            {"name": "T-Sync", "permissions": ["*.view"], "sync_existing": True},
+        ]
+        views = set(Permission.objects.filter(verb="view").values_list("codename", flat=True))
+        with self.settings(RBAC_DEFAULT_ROLES=specs):
+            sync_catalog()
+            keep, synced = Role.objects.get(name="T-Keep"), Role.objects.get(name="T-Sync")
+            for role in (keep, synced):
+                self.assertEqual(set(role.permissions.values_list("codename", flat=True)), views)
+                role.permissions.remove(Permission.objects.get(codename="roles.view"))
+            sync_catalog()
+        self.assertNotIn("roles.view", keep.permissions.values_list("codename", flat=True))  # admin edit sticks
+        self.assertEqual(set(synced.permissions.values_list("codename", flat=True)), views)  # add-only, every sync
+
     def test_new_user_gets_default_roles(self):
         default = Role.objects.create(name="T-Default", is_default=True)
         user = User.objects.create(name="n", email="n@t.io", password_hash="x")

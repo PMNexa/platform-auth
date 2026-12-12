@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 
 from core_api.errors import ApiError
-from core_api.system import audit, get_setting
+from core_api.system import app_name, audit, get_setting
 from platform_auth.models import User
 
 
@@ -57,7 +57,7 @@ def record_failure(user: User, request) -> None:
 
     send_notice(
         user, "Your account was locked",
-        f"Someone entered a wrong password for your GoalNexa account {count} times in a row, so it is locked for "
+        f"Someone entered a wrong password for your {app_name()} account {count} times in a row, so it is locked for "
         f"{minutes} minutes.\n\nIf that was you, wait or reset your password - that unlocks it. If it wasn't, your "
         "password was not guessed; you don't need to do anything.",
         "account_locked",
