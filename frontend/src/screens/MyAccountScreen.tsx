@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Button, Card, CardBody, CardHeader, CardTitle, FormCheck, FormControl, FormLabel, LanguageSelect, useT, type Locale } from "platform-core";
 import { changeMyPassword, deleteMyAccount, exportMyData } from "../lib/api/auth";
+import { exportFileName } from "../lib/exportFileName";
+import { useAuthScreenConfig } from "./AuthScreenConfig";
 import messages from "./MyAccountScreen.messages";
 import { ApiError } from "../lib/api/client";
 import { useAuthConfig } from "../auth/useAuthConfig";
@@ -15,6 +17,7 @@ import { clearSession, getSession, setSession, setUserLanguage } from "../sessio
 export default function MyAccountScreen({ accessToken, onDeleted }: { accessToken: string; onDeleted?: () => void }) {
   const t = useT(messages);
   const user = getSession()?.user;
+  const { appName } = useAuthScreenConfig();
   const [languageError, setLanguageError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -59,7 +62,7 @@ export default function MyAccountScreen({ accessToken, onDeleted }: { accessToke
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `goalnexa-data-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = exportFileName(appName, `export-${new Date().toISOString().slice(0, 10)}`);
       link.click();
       URL.revokeObjectURL(url);
     } catch (thrown) {

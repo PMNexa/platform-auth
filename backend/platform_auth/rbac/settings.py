@@ -6,7 +6,9 @@ in any project as is.
   where `permissions` are codename patterns (`"goals.*"`, `"*.view"`).
   Patterns are applied when the role is created and to permissions that
   appear later (a new resource) - never re-applied to existing ones, so
-  an admin's edits stick.
+  an admin's edits stick. `"sync_existing": True` re-applies them on
+  every sync (add-only; an admin's removal comes back): for roles nobody
+  edits by hand, or one created by hand before it was listed here.
 - `RBAC_ADMIN_ROLE`: the role first-run setup gives the first user
   (`views/setup.py`); created (grants_all) if missing. Default "Admin".
 - `RBAC_SCOPE_ENDPOINT`: the API of whatever a scope is (e.g.

@@ -14,7 +14,7 @@ from rest_framework.response import Response
 
 from core_api.errors import ConflictError
 from core_api.i18n import tr
-from core_api.system import audit, session_providers
+from core_api.system import app_name, audit, session_providers
 from platform_auth.accounts import is_last_admin, reset_url, send_invitation, send_notice
 from platform_auth.models import UNUSABLE_PASSWORD, RefreshToken
 from platform_auth.security import create_access_token
@@ -215,7 +215,8 @@ class UserViewSet(BaseViewSet):
             sessions = _revoke_everything(user)
             audit("user.disabled", request=request, target=user, sessions_revoked=sessions)
             send_notice(user, "Your account was disabled",
-                        "An administrator disabled your GoalNexa account. Contact them if you think this is a mistake.",
+                        f"An administrator disabled your {app_name()} account. "
+                        "Contact them if you think this is a mistake.",
                         "account_disabled")
         return Response(UserAccountSerializer(User.objects.get(id=user.id)).data)
 

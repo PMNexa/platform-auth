@@ -236,7 +236,8 @@ else in the host changes; unset, the module's RBAC tables just sit idle.
   `manage.py sync_rbac` - never created by hand (the API is read-only).
   `RBAC_DEFAULT_ROLES` (host settings) are created when missing; their
   `permissions` patterns (`"goals.*"`) apply when the role is created and
-  to permissions that appear later, never re-applied - admin edits stick.
+  to permissions that appear later, never re-applied - admin edits stick
+  (unless the spec sets `sync_existing`: re-applied, add-only, every sync).
   Migration 0003 gave every pre-RBAC user the default roles once.
 - **First-run onboarding** (`views/setup.py`): until the first user
   exists, `GET /api/v1/auth/setup` says `{"required": true}` and `POST`
@@ -323,7 +324,8 @@ new auth page (forgot-password, etc.) with a file under `src/routes/` +
 an entry in `createAuthRoutes()`; the host needs no change. A host
 customizes those pages (it can't pass them props) by wrapping its app in
 `AuthScreenProvider` (`title` = the heading above the card; `apps/main`'s
-`root.tsx` sets "GoalNexa"); `LoginScreen`/`SignupScreen` also take
+`root.tsx` sets its logo, and `appName` - the product name in download
+file names); `LoginScreen`/`SignupScreen` also take
 `title` directly. Notes:
 - `src/routes/*.tsx` are the only files here allowed to import
   `react-router` (`useNavigate`/`useSearchParams`); in the host,
